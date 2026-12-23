@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centrum dowodzenia</title>
+<meta name="claude:search" content="Osobiste centrum dowodzenia do Star Citizen po polsku. Prowadzi krok po kroku przez pętlę handlową, liczy ładunek z salda i cen, mierzy czas okrążeń, zapisuje dziennik zarobków i rangę Red Wind. Wygląd: dwie planety i statek cargo na tle kolorowej mgławicy. Dashboard, tracker handlu, kokpit gracza.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#060a18;--deep:#0a1126;--up:#18244a;--pan:#080e20e0;--line:#34456f;--ink:#f2f5ff;--dim:#b3c0e0;--coral:#ff8f6b;--cyan:#7fe3ec;--sand:#ffd9a0;--dark:#0a0f1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+[hidden]{display:none!important}
+html{background:var(--bg)}body::before{content:'';position:fixed;inset:0;z-index:-1;background:url(centrum-lokalne/tlo.jpg) 50% 30%/cover}
+body{margin:0;color:var(--ink);font:16px/1.5 Saira,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:10px max(4vw,16px)}
+.band:not(#top,#zk)>*{background:var(--pan);border:1px solid #7d95d052;border-radius:12px;padding:26px clamp(16px,2.4vw,32px)}
+.band>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0;max-width:68ch}
+.dim{color:var(--dim)}.warn{color:var(--sand)}
+a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button,.btn{font:inherit;color:var(--ink);background:none;border:2px solid var(--line);border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+button:hover,.btn:hover{background:var(--up)}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--coral);border-color:var(--coral);color:var(--dark);font-weight:700}
+.main:hover{background:#ffab8d}
+input,select{font:inherit;width:100%;height:46px;padding:0 12px;color:var(--ink);background:var(--deep);border:2px solid var(--line);border-radius:4px}
+label{display:block;font-size:15px;color:var(--dim)}
+label input,label select{margin-top:4px}
+.flex{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+#msg{background:var(--sand);color:var(--dark);font-weight:500;padding:12px max(4vw,16px)}
+
+/* scena */
+#top{padding:22px max(4vw,16px) 0}
+.head{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:end}
+.head label{flex:0 1 330px}
+.figs{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px 28px;margin:24px 0 0}
+.figs dt{color:var(--dim);font-size:15px}
+.figs dd{margin:0;font-size:24px;font-weight:600;line-height:1.2}
+.figs div:first-child dd{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1.05}
+.figs button{min-height:44px;padding:4px 10px;margin-top:6px;font-size:15px}
+#scene{position:relative;height:clamp(270px,31vw,400px);mask-image:linear-gradient(#000 82%,#0000);max-width:none;margin-inline:calc(-1*max(4vw,16px));margin-top:12px;overflow:hidden}
+.pl{position:absolute;bottom:-52%;width:clamp(230px,36vw,500px);filter:drop-shadow(0 0 26px var(--atm,#8fc7ff80))}
+.pl.a{left:-7%}.pl.b{right:-7%}
+.tag{position:absolute;bottom:20%;z-index:2;font-weight:700;font-size:20px;line-height:1.15;background:var(--deep);padding:6px 12px;border-radius:4px}
+.tag small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
+.tag.a{left:max(4vw,16px)}.tag.b{right:max(4vw,16px);text-align:right}
+.tag.on{background:var(--ink);color:var(--dark)}.tag.on small{color:#3a4768}
+.lane{position:absolute;left:31%;right:31%;top:47%;border-top:3px dashed #8fa3d6a0}.lane i{position:absolute;top:-3px;left:0;height:3px;background:var(--coral);transition:width 1s linear}
+#ship{position:absolute;z-index:1;top:47%;width:clamp(112px,18vw,250px);transform:translate(-50%,-50%);transition:left 1s linear}
+.bez :is(#odc,#ile,#ilu,#uwz,#okr,#obn){display:none!important}
+.stc{position:absolute;top:47%;width:clamp(96px,16vw,230px);transform:translateY(-58%)}.stc.a{left:calc(31% - clamp(140px,23vw,330px))}.stc.b{right:calc(31% - clamp(140px,23vw,330px));transform:translateY(-58%) scaleX(-1)}
+#ship.back svg{transform:scaleX(-1)}#ship svg{display:block;width:100%;overflow:visible}.ogien{opacity:0;transition:opacity .4s}#ship.leci .ogien{opacity:1}.kf{transition:transform 1s linear}
+#shipt{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(320px,62vw);margin-top:8px;padding:6px 12px;border-radius:6px;background:#080e20d9;text-align:center;font-weight:600;font-size:16px;line-height:1.3}#shipt:empty{display:none}#shipt small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
+
+/* krok */
+#now .dim{color:var(--dim)}
+#now h2{font-size:clamp(26px,3.6vw,38px);line-height:1.1}
+#now .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:start}
+#now input{border-color:#6177ab}
+#now label{color:var(--dim)}
+#now button{border-color:#6177ab}
+#now button:hover{background:var(--up)}
+#now .main{border-color:var(--coral);color:var(--dark)}#now .main:hover{background:#ffab8d}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 12px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.steps i{width:18px;height:18px;border:2px solid #6177ab;border-radius:50%;margin-top:3px}
+.steps .d i{background:#6177ab}.steps .c i{background:var(--coral);border-color:var(--coral)}
+.steps .c{font-weight:700}
+#calc{font-size:18px;font-weight:600;margin-bottom:12px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 48px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 108px;gap:12px;align-items:center;padding:6px 0}
+.bar i{display:block;height:26px;background:var(--coral);border-radius:2px;min-width:3px}
+.bar.s i{background:var(--line)}
+.bar b{text-align:right;white-space:nowrap}
+.x{width:44px;padding:0;border-color:transparent;font-size:22px;color:var(--dim)}
+form.flex>label{flex:1 1 150px}
+.ranks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:18px 0 8px}
+.ranks span{border-top:12px solid var(--line);padding-top:6px;font-size:15px;line-height:1.3}
+.ranks .h{border-color:var(--cyan)}.ranks .n{font-weight:700}
+.ranks small{display:block;font-size:14px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:15px}
+td,th{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;white-space:nowrap}
+.plus{color:var(--cyan)}.minus{color:var(--sand)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:12px}
+.sum b{display:block;font-size:26px;line-height:1.2}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.links .box{color:var(--dark);border:3px solid #0004;font-weight:600;min-height:56px;padding:8px 18px;background:repeating-linear-gradient(90deg,#0000 0 14px,#0000001c 14px 18px,#ffffff1f 18px 20px),var(--c)}
+@media(max-width:860px){.two,#now .grid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,1fr);margin-top:16px}.figs div:first-child{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.figs div:first-child dt{width:100%}.figs dd{font-size:20px}}
+@media(max-width:560px){.figs{gap:14px}.figs dd{font-size:18px}.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}.hide{display:none}.pl{bottom:-12%}.pl.a{left:-24%}.pl.b{right:-24%}.tag{font-size:17px}.lane,#ship{top:26%}td,th{padding-right:8px}.links>*{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){#ship{transition:none}}
+</style>
+</head>
+<body>
+<div id="msg" role="status" hidden></div>
+<header class="band" id="top">
+  <div>
+    <div class="head">
+      <h1>Centrum dowodzenia</h1>
+      <label for="route">Trasa<select id="route"></select></label>
+    </div>
+    <dl class="figs">
+      <div><dt>Saldo aUEC</dt><dd id="bal">…</dd><button id="balb">Popraw saldo</button></div>
+      <div><dt>Ranga Red Wind</dt><dd id="rank">…</dd></div>
+      <div><dt>Czas okrążenia</dt><dd id="lap">…</dd></div>
+    </dl>
+    <form id="edit" class="flex" hidden style="margin-top:16px;max-width:460px">
+      <label for="editv"><span id="editl"></span><input id="editv" inputmode="numeric" autocomplete="off"></label>
+      <button class="main">Zapisz</button><button type="button" id="editx">Anuluj</button>
+    </form>
+  </div>
+  <div id="scene" aria-hidden="true">
+    <svg class="pl a" viewBox="0 0 400 400"><defs><filter id="k1f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".005 .014" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter><radialGradient id="k1g" cx=".8" cy=".2" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#050a1c" stop-opacity=".3"/><stop offset=".78" stop-color="#040818" stop-opacity=".78"/><stop offset="1" stop-color="#03060f" stop-opacity=".96"/></radialGradient><clipPath id="k1"><circle cx="200" cy="200" r="195"/></clipPath></defs><g clip-path="url(#k1)"><rect width="400" height="400" id="pa1"/><path id="pa2" filter="url(#k1f)" d="M0 95Q90 60 190 100T400 70V150Q290 175 200 145T0 175ZM60 250Q160 205 260 250T400 235V300Q300 320 210 290T60 300Z"/><rect width="400" height="400" fill="url(#k1g)"/></g></svg>
+    <svg class="pl b" viewBox="0 0 400 400"><defs><filter id="k2f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".005 .014" numOctaves="2" seed="19"/><feDisplacementMap in="SourceGraphic" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter><radialGradient id="k2g" cx=".3" cy=".2" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#050a1c" stop-opacity=".3"/><stop offset=".78" stop-color="#040818" stop-opacity=".78"/><stop offset="1" stop-color="#03060f" stop-opacity=".96"/></radialGradient><clipPath id="k2"><circle cx="200" cy="200" r="195"/></clipPath></defs><g clip-path="url(#k2)"><rect width="400" height="400" id="pb1"/><path id="pb2" filter="url(#k2f)" d="M0 120Q120 80 230 125T400 105V170Q260 210 150 165T0 190ZM20 270Q150 235 240 275T400 255V330Q260 345 170 315T20 320Z"/><rect width="400" height="400" fill="url(#k2g)"/></g></svg>
+    <div class="lane"><i id="laneD"></i></div>
+    <svg class="stc a" viewBox="0 0 240 200"><path d="M98 8h6v30h-6Z" fill="#c3cce0"/><path d="M84 36h34l8 14v92l-10 18H86l-10-18V50Z" fill="#8d99b8"/><path d="M84 36h12v124H86L76 142V50Z" fill="#4c5878"/><path d="M20 84l12-12h138l12 12v20l-12 12H32l-12-12Z" fill="#a9b4cf"/><path d="M20 96h162v8l-12 12H32l-12-12Z" fill="#5b6787"/><path d="M34 62h26v52H34ZM142 62h26v52h-26Z" fill="#76829f"/><path d="M34 62h9v52h-9ZM142 62h9v52h-9Z" fill="#4c5878"/><path d="M92 160h18v32H92Z" fill="#5b6787"/><path d="M182 118h56v7h-56ZM160 104h22v21h-22Z" fill="#c3cce0"/><path d="M182 122h56v3h-56Z" fill="#5b6787"/><g fill="#ffd9a0"><path d="M88 58h4v4h-4zM104 58h4v4h-4zM112 70h4v4h-4zM96 132h4v4h-4zM108 144h4v4h-4zM28 88h5v4h-5zM64 88h5v4h-5zM124 88h5v4h-5zM150 72h4v4h-4zM46 72h4v4h-4z"/></g><g fill="#7fe3ec"><path d="M190 114h5v4h-5zM210 114h5v4h-5zM230 114h5v4h-5zM99 4h4v5h-4z"/></g></svg>
+    <svg class="stc b" viewBox="0 0 240 200"><path d="M98 8h6v30h-6Z" fill="#c3cce0"/><path d="M84 36h34l8 14v92l-10 18H86l-10-18V50Z" fill="#8d99b8"/><path d="M84 36h12v124H86L76 142V50Z" fill="#4c5878"/><path d="M20 84l12-12h138l12 12v20l-12 12H32l-12-12Z" fill="#a9b4cf"/><path d="M20 96h162v8l-12 12H32l-12-12Z" fill="#5b6787"/><path d="M34 62h26v52H34ZM142 62h26v52h-26Z" fill="#76829f"/><path d="M34 62h9v52h-9ZM142 62h9v52h-9Z" fill="#4c5878"/><path d="M92 160h18v32H92Z" fill="#5b6787"/><path d="M182 118h56v7h-56ZM160 104h22v21h-22Z" fill="#c3cce0"/><path d="M182 122h56v3h-56Z" fill="#5b6787"/><g fill="#ffd9a0"><path d="M88 58h4v4h-4zM104 58h4v4h-4zM112 70h4v4h-4zM96 132h4v4h-4zM108 144h4v4h-4zM28 88h5v4h-5zM64 88h5v4h-5zM124 88h5v4h-5zM150 72h4v4h-4zM46 72h4v4h-4z"/></g><g fill="#7fe3ec"><path d="M190 114h5v4h-5zM210 114h5v4h-5zM230 114h5v4h-5zM99 4h4v5h-4z"/></g></svg>
+    <div id="ship"><svg viewBox="-34 0 350 104"><g class="ogien"><path d="M10 27Q-30 32 -32 35Q-30 39 10 44Z" fill="#8fe9ff" opacity=".55"/><path d="M10 31Q-12 34 -14 35.500Q-12 38 10 40Z" fill="#fff"/><path d="M24 48Q-4 52 -6 55Q-4 59 24 62Z" fill="#8fe9ff" opacity=".45"/></g>
+<path d="M18 24h30l4-4h96l6 5v22H18Z" fill="#39445f"/><path d="M52 20h96l6 5H48Z" fill="#8d99b8"/><path d="M30 33h122M30 40h122" stroke="#1b2338" stroke-width="2"/><path d="M60 24v22M84 24v22M108 24v22M132 24v22" stroke="#5b6a90" stroke-width="2"/>
+<path d="M18 22h26v28H18Z" fill="#a9b4cf"/><path d="M18 40h26v10H18Z" fill="#76829f"/><path d="M8 25l10-4v30l-10-4Z" fill="#f2703a"/><g class="kt"><rect x="67" y="69" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 88px"><rect x="67" y="69" width="28" height="19" fill="#4fb8c6"/><path d="M73 72v13M78 72v13M84 72v13M89 72v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M67 84.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g><g class="kt"><rect x="97" y="69" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 88px"><rect x="97" y="69" width="28" height="19" fill="#ffd08a"/><path d="M103 72v13M108 72v13M114 72v13M119 72v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M97 84.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g><g class="kt"><rect x="127" y="69" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 88px"><rect x="127" y="69" width="28" height="19" fill="#4fb8c6"/><path d="M133 72v13M138 72v13M144 72v13M149 72v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M127 84.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g><g class="kt"><rect x="67" y="49" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 68px"><rect x="67" y="49" width="28" height="19" fill="#4fb8c6"/><path d="M73 52v13M78 52v13M84 52v13M89 52v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M67 64.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g><g class="kt"><rect x="97" y="49" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 68px"><rect x="97" y="49" width="28" height="19" fill="#ffd08a"/><path d="M103 52v13M108 52v13M114 52v13M119 52v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M97 64.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g><g class="kt"><rect x="127" y="49" width="28" height="19" fill="#0a1020" stroke="#8fa0c8" stroke-width="1.2" stroke-dasharray="3 2"/><g class="kf" style="transform-origin:0 68px"><rect x="127" y="49" width="28" height="19" fill="#4fb8c6"/><path d="M133 52v13M138 52v13M144 52v13M149 52v13" stroke="#0a0f1f" stroke-opacity=".32" stroke-width="1.6"/><path d="M127 64.5h28v3.5h-28z" fill="#0a0f1f" fill-opacity=".22"/></g></g>
+<path d="M64 47h94v3H64Z" fill="#c3cce0"/>
+<path d="M152 40h100v20H152Z" fill="#6f7b99"/><path d="M304 34L306 50L298 57H232V32Z" fill="#e8622c"/><path d="M298 57H232V50H303Z" fill="#b9461b"/>
+<path d="M300 32L256 19L213 13L154 17V31L213 35L300 36Z" fill="#ff7d3f"/><path d="M154 27L213 30L300 33V36L213 36L154 32Z" fill="#b9461b"/><path d="M232 16l-22 17h11l24-15ZM204 14l-20 19h11l21-19ZM176 16l-14 15h10l16-16Z" fill="#27304a"/>
+<path d="M283 39h12v6h-12Z" fill="#0a0f1f"/><path d="M284 40h10v3h-10Z" fill="#e9fbff"/>
+<path d="M302 60H160V81L197 91H271L291 84Z" fill="#a9b4cf"/><path d="M160 72H296L291 84L271 91H197L160 81Z" fill="#76829f"/><path d="M226 74h36v8h-36Z" fill="#565f79"/><path d="M299 63H275L273 80H291Z" fill="#0f2a3d"/><path d="M297 64.5H279L277 72Z" fill="#7fe3ec"/><path d="M160 66L228 80M160 80L186 68" stroke="#ff7d3f" stroke-width="2.5" fill="none"/>
+<path d="M214 13h22v-4h-22Z" fill="#c3cce0"/><path d="M230 9.5h22v1.8h-22Z" fill="#e8edfa"/>
+<g><path d="M190 40h48l12 5v22l-12 5h-48Z" fill="#ff7d3f"/><path d="M190 57h60v10l-12 5h-48Z" fill="#c9501f"/><path d="M182 43h9v27h-9Z" fill="#dfe5f2"/><path d="M190 55h60v3h-60Z" fill="#27304a"/><path d="M224 40h8v32h-8Z" fill="#dfe5f2" opacity=".75"/></g>
+<g><path d="M28 42h28l8 5v20l-8 5H28Z" fill="#ff7d3f"/><path d="M28 57h36v10l-8 5H28Z" fill="#c9501f"/><path d="M21 45h8v24h-8Z" fill="#dfe5f2"/><path d="M28 55h36v3H28Z" fill="#27304a"/></g></svg><div id="shipt"></div></div>
+    <div class="tag a" id="ta"></div><div class="tag b" id="tb"></div>
+  </div>
+</header>
+
+<section class="band" id="now">
+  <div class="grid">
+    <div>
+      <h2 id="what">Wczytuję dane…</h2>
+      <p id="why" class="dim"></p>
+      <form id="step">
+        <div class="fields">
+          <label for="price"><span id="pricel">Cena za SCU w terminalu</span><input id="price" inputmode="numeric" autocomplete="off"></label>
+          <label for="qty"><span id="qtyl">Ile SCU</span><input id="qty" inputmode="numeric" autocomplete="off"></label>
+          <label for="res">Rezerwa na paliwo i opłaty<input id="res" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <p id="calc" aria-live="polite"></p>
+        <div class="flex"><button class="main" id="ok">Kupione</button><button type="button" id="skip">Pomiń krok</button><button type="button" id="undo">Cofnij ostatni wpis</button></div>
+      </form>
+    </div>
+    <div>
+      <ol class="steps" id="steps"></ol>
+      <p id="age" class="dim" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wind">
+  <div>
+    <h2>Red Wind</h2>
+    <p class="dim" id="rnote"></p>
+    <div class="ranks" id="ranks"></div>
+    <button id="repb">Popraw reputację</button>
+    <table><thead><tr><th>Zlecenie dla Twojej rangi</th><th class="hide">Ładunek</th><th class="r">aUEC</th><th class="r">Rep.</th></tr></thead><tbody id="jobs"></tbody></table>
+    <p class="dim" style="margin-top:12px">Stawki: SCMDB, Alpha 5.0.0, odczyt 23.12.2026. Zlecenia tych rang są w Pyro.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Dziennik zarobków</h2>
+    <div class="sum" id="sum"></div>
+    <form id="addl" class="flex" style="margin-top:18px">
+      <label for="lk">Rodzaj<select id="lk"><option value="job">Zlecenie</option><option value="inc">Inny przychód</option><option value="exp">Wydatek</option></select></label>
+      <label for="la">Kwota aUEC<input id="la" inputmode="numeric" autocomplete="off"></label>
+      <label for="lr">Reputacja Red Wind<input id="lr" inputmode="numeric" autocomplete="off" placeholder="np. 250"></label>
+      <label for="ln">Opis<input id="ln" autocomplete="off" maxlength="120" placeholder="np. paliwo"></label>
+      <button>Zapisz</button>
+    </form>
+    <table><thead><tr><th>Kiedy</th><th>Co</th><th class="r">Kwota</th><th class="r hide">Saldo po</th></tr></thead><tbody id="log"></tbody></table>
+  </div>
+</section>
+
+<section class="band" id="tools">
+  <div>
+    <h2>Narzędzia</h2>
+    <div class="links" id="links"></div>
+  </div>
+</section>
+
+<script>
+{
+const H=36e5;
+// l[0]: kupno w A, sprzedaż w B; l[1]: kupno w B, sprzedaż w A. box = najmniejsza skrzynia
+const R={
+ stanton:{ta:54,tb:48,n:'Stanton: MIC-L1 – HUR-L5',a:['MIC-L1','przy microTech'],b:['HUR-L5','przy Hurston'],l:[{c:'Medical Supplies',box:1},{c:'Methane',box:1}],col:['#dff1f6','#a9cfdd','#c98d5a','#98603c'],dyst:47,note:'Obie stacje mają automatyczny załadunek.'},
+ pyro:{ta:507,tb:510,n:'Pyro: Ashland – Chawla\'s Beach',a:['Ashland','Ignis'],b:['Chawla\'s Beach','Pyro IV'],l:[{c:'CK13-GID Seed Blend',box:8},{c:'Elespo',box:2}],col:['#c9a0b8','#8f6183','#e08a5b','#a9523a'],note:'Załadunek ręczny. Trasa znana z zasadzek graczy.'}
+};
+const RK=[['Rookie',200],['Junior',500],['Member',950],['Experienced',2650],['Senior',7400],['Master',16600]];
+const J=[
+ ['Direct Medium, Pyro','50–350 SCU',301250,301250,250,1],
+ ['Small, Pyro, 2–4 punkty','do ok. 32 SCU',172250,258250,250,1],
+ ['Large, Stanton → Pyro, strefa walk','ok. 168 SCU',747000,747000,200,0],
+ ['Large, start w Pyro, międzyukładowe','ok. 112 SCU',523000,523000,200,0],
+ ['Medium, Pyro, 2–3 punkty','ok. 50–350 SCU',315000,745250,500,2],
+ ['Medium, Pyro, 4 punkty','48–348 SCU',958250,958250,1000,3],
+ ['Direct Large, Pyro','400–600 SCU, min. 3 kursy',795750,795750,1000,3],
+ ['Large, Pyro','ok. 400–600 SCU, min. 3 kursy',1268250,1691000,2000,4],
+ ['Large, Pyro (Master)','ładunku nie sprawdzono',2113750,2113750,4000,5]];
+const L=[['UEX, ceny','https://uexcorp.space/','#f1cfa3'],['UEX, trasy Rafta','https://uexcorp.space/trade/routes/?id_vehicle=151&investment=1%2C000%2C000&ss_origin_68=68&ss_destination_68=68&is_monitored=1&safe_commodities=1&is_auto_load=1','#f1cfa3'],['Schaulers','https://schaulers.space/app','#f1cfa3'],['SCMDB, misje','https://scmdb.net/','#9be7ee'],['SC CargoDeck','https://sccargodeck.com/en','#ff7a59'],['Status serwerów','https://status.robertsspaceindustries.com/','#e8e0dc'],['Patch Notes','https://robertsspaceindustries.com/patch-notes','#e8e0dc']];
+
+const $=i=>document.getElementById(i), E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=n=>Math.round(n).toLocaleString('pl-PL',{useGrouping:'always'}), num=s=>{const d=String(s).replace(/\D/g,'');return d?Math.min(+d,1e12):null};
+const ZERO={bal:null,route:'stanton',step:0,hold:0,lapStart:null,lapPL:0,rep:null,rank:null,res:10000};
+let LIVE=false; // wersja lokalna: saldo i handel zapisuje serwer z telemetrii
+let S={...ZERO},P={},G=[],ready=false,db=null,pend=0,late={},draft={p:null,q:null},ed=null,fresh=false; // fresh: po cofnięciu saldo jest już zmienione
+const CORE=['bal','tryb','route','step','hold','lapStart','lapPL','rep','repMin','rank','statek'];
+const core=()=>Object.fromEntries(CORE.map(k=>[k,S[k]]));
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+// ---- zapis: baza artefaktu, a bez niej pamięć tej przeglądarki
+const LK='sc-centrum-v1';
+const localSave=()=>{try{localStorage.setItem(LK,JSON.stringify({S,P,G}));return true}catch(e){return false}};
+let chain=Promise.resolve();
+function put(ops){ // [ścieżka, dane|null]
+  if(!db){if(!localSave())say('Nie mogę zapisać danych w tej przeglądarce.');return}
+  pend++;
+  const js=JSON.parse(JSON.stringify(ops));
+  chain=chain.then(async()=>{if(db.batch)await db.batch(js);else for(const [p,d] of js)d===null?await db.doc(p).delete():await db.doc(p).set(d);if(pend===1)say('')})
+   .catch(e=>say(e?.pokaz||'Ostatnia zmiana nie została zapisana. Odśwież stronę i sprawdź dane, zanim wpiszesz coś dalej.'))
+   .finally(()=>{pend--;if(!pend){for(const k in late)late[k]();late={}}});
+}
+const take=(k,f)=>{const g=()=>{f();draw()};pend?late[k]=g:g()};
+
+// ---- obliczenia
+const ost=()=>R[S.route].l.length*2-1, leg=s=>s<2?0:1, buying=s=>s%2===0;
+// opłata za automatyczny załadunek: tabela z trasy.mjs, zgodna z zakupami gracza
+// statek wybrany z hangaru w wersji lokalnej, a bez wyboru RAFT
+const RAFT={n:'Argo RAFT',cap:192,box:32,pewny:1500},statek=()=>S.statek||RAFT;
+// l: odcinek trasy, box = najmniejsza, bmax = największa skrzynia w terminalu
+const opl=(q,l={})=>{const box=l.box||1,max=Math.min(statek().box,l.bmax||16);let s=q>0?150:0;for(const [r,c] of [[32,680],[24,495],[16,360],[8,190],[4,100],[2,55],[1,30]])if(r>=box&&r<=max){s+=Math.floor(q/r)*c;q%=r}return s};
+const maxBuy=(bal,pr,stock,l={},dem=null,wolne=statek().cap)=>{const box=l.box||1,CAP=statek().cap;if(!pr||bal==null||box>statek().box)return 0;const B=bal-(S.res||0);let q=Math.max(0,Math.min(wolne,stock||CAP,dem??CAP,Math.floor(Math.max(0,B)/pr)));q-=q%box;while(q>0&&q*pr+opl(q,l)>B)q-=box;return q};
+const pri=(r,i)=>P[r]?.['l'+i]||{};
+const repo=()=>S.rep??S.repMin??null;
+const rankI=()=>{let i=-1;if(repo()!=null)RK.forEach((r,j)=>{if(repo()>=r[1])i=j});else i=RK.findIndex(r=>r[0]===S.rank);return i};
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
+const day=t=>new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+
+// ---- widok
+function info(){
+  const r=R[S.route],s=S.step,i=leg(s),b=buying(s),p=pri(S.route,i),pl=(s===0||s===3)?r.a:r.b;
+  const pr=draft.p??(b?p.buy:p.sell)??null, sug=b?maxBuy(S.bal,pr,p.stock,r.l[i],p.demAt?p.dem:null):S.hold;
+  return {r,s,i,b,p,pl,pr,sug,q:draft.q??sug,c:r.l[i].c,box:r.l[i].box};
+}
+const setv=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
+const malo=x=>x.p.demAt&&x.p.dem!=null&&x.p.dem<x.q?` Uwaga: skup na ${(x.i?x.r.a:x.r.b)[0]} miał miejsce tylko na ${x.p.dem} SCU.`:'';
+function calc(){
+  const x=info(),t=$('calc');let m='',ok=ready&&S.bal!=null&&x.pr>0&&x.q>0;
+  if(!ready)m='';
+  else if(S.bal==null)m='Najpierw wpisz saldo na górze strony.';
+  else if(!x.pr)m='Wpisz cenę z terminala.';
+  else if(x.b){
+    const cost=x.pr*x.q,g=x.p.sell?(x.p.sell-x.pr)*x.q:null;
+    if(!x.q)m='Saldo nie wystarcza na najmniejszy zakup po odjęciu rezerwy.';
+    else if(cost>S.bal){m=`Brakuje ${F(cost-S.bal)} aUEC.`;ok=false}
+    else if(x.q>statek().cap){m=`${statek().n} mieści ${statek().cap} SCU.`;ok=false}
+    else if(g!=null&&g<=0)m=`Nie kupuj: przy cenie sprzedaży ${F(x.p.sell)} stracisz ${F(-g)} aUEC.`;
+    else m=`Koszt ${F(cost)} aUEC, zostanie ${F(S.bal-cost)}.`+(g!=null?` Spodziewany zysk ${F(g)}.`:'');
+    if(ok)m+=malo(x);
+    if(ok&&x.q%x.box)m+=` Najmniejsza skrzynia ma ${x.box} SCU.`;
+  }else{
+    if(x.q>S.hold){m=`Masz na pokładzie ${S.hold} SCU.`;ok=false}
+    else m=`Dostaniesz ${F(x.pr*x.q)} aUEC, saldo wyniesie ${F(S.bal+x.pr*x.q)}.`+malo(x);
+  }
+  t.textContent=m;$('ok').disabled=!ok;
+}
+function tick(){
+  $('lap').textContent=S.lapStart?dur(Date.now()-S.lapStart):'Nie rozpoczęte';
+}
+function draw(){
+  const x=info(),r=x.r;
+  document.querySelectorAll('button,input,select').forEach(e=>e.disabled=!ready);
+  $('route').value=S.route;$('route').disabled=!ready||S.step>0||S.hold>0||!!S.lapStart;
+  $('bal').textContent=S.bal==null?(ready?'Wpisz saldo':'…'):F(S.bal);
+  const ri=rankI();$('rank').textContent=ri<0?'Nie podano':RK[ri][0];
+  tick();
+  ['pa1','pa2','pb1','pb2'].forEach((k,i)=>$(k).setAttribute('fill',r.col[i]));
+  const at=(S.step===0||S.step===3)?'a':'b', fly=!x.b;
+  if(!window.centrumLokal)for(const k of ['a','b']){$('t'+k).innerHTML=`${E(r[k][0])}<small>${E(r[k][1])}</small>`;$('t'+k).classList.toggle('on',at===k)}
+  if(!window.centrumLokal){$('ship').style.left=['32%','52%','68%','48%'][S.step];$('ship').className=S.step>1?'back':''}
+  if(ready){
+    $('what').textContent=window.centrumLokal?.bezCelu?.()||(x.b?(x.sug?`Kup ${x.sug} SCU ${x.c} na ${x.pl[0]}`:`Kup ${x.c} na ${x.pl[0]}`):`Sprzedaj ${S.hold} SCU ${x.c} na ${x.pl[0]}`);
+    $('why').textContent=r.note;
+  }
+  $('ok').textContent=LIVE?'Zapisz ręcznie':x.b?'Kupione':'Sprzedane';$('ok').classList.toggle('main',!LIVE);
+  if(LIVE&&ready)$('why').textContent=`${x.b?'Kup':'Sprzedaj'} w terminalu. Panel sam odczyta zmianę salda i przejdzie dalej.`;
+  $('skip').hidden=LIVE&&!x.b||r.l.length<2;
+  $('qtyl').textContent=x.b?'Ile SCU kupujesz':'Ile SCU sprzedajesz';
+  setv('price',x.pr?F(x.pr):'');setv('qty',x.q||'');setv('res',F(S.res||0));
+  const nm=[`Kup ${r.l[0].c}, ${r.a[0]}`,`Sprzedaj, ${r.b[0]}`,...(r.l[1]?[`Kup ${r.l[1].c}, ${r.b[0]}`,`Sprzedaj, ${r.a[0]}`]:[])];
+  const pv=[pri(S.route,0).buy,pri(S.route,0).sell,pri(S.route,1).buy,pri(S.route,1).sell];
+  $('steps').innerHTML=nm.map((n,i)=>`<li class="${i<S.step?'d':i===S.step?'c':''}"><i></i><span>${E(n)}${pv[i]?' po '+F(pv[i]):''}</span></li>`).join('');
+  const ages=r.l.map((_,i)=>i).flatMap(i=>[pri(S.route,i).buyAt,pri(S.route,i).sellAt]).filter(Boolean),old=ages.length?(Date.now()-Math.min(...ages))/H:null;
+  $('age').textContent=old==null?'Brak zapisanych cen. Wpisz je z terminala.':`Najstarsza cena: ${old<48?Math.round(old)+' h temu':Math.round(old/24)+' dni temu'}. Cena wpisana przy zakupie lub sprzedaży zastąpi zapisaną.`;
+  calc();
+  $('undo').disabled=!ready||!G.length;
+  // ranga
+  const nx=RK[ri+1];
+  $('rnote').textContent=S.rep==null?(ri<0||!nx?'Reputacja rośnie z każdym zapisanym zleceniem Red Wind.':`Masz co najmniej ${F(repo()??RK[ri][1])} reputacji. Do rangi ${nx[0]} brakuje najwyżej ${F(nx[1]-(repo()??RK[ri][1]))}. Panel dolicza zlecenia Red Wind.`):nx?`Masz ${F(S.rep)} reputacji. Do rangi ${nx[0]} brakuje ${F(nx[1]-S.rep)}.`:`Masz ${F(S.rep)} reputacji i najwyższą z tych rang.`;
+  $('ranks').innerHTML=RK.map((k,i)=>`<span class="${i<=ri?'h':''} ${i===ri?'n':''}">${k[0]}<small>od ${F(k[1])}</small></span>`).join('');
+  $('jobs').innerHTML=J.filter(j=>j[5]<=ri).sort((a,b)=>b[5]-a[5]).map(j=>`<tr><td>${j[0]}</td><td class="hide">${j[1]}</td><td class="r">${F(j[2])}${j[3]>j[2]?'–<wbr>'+F(j[3]):''}</td><td class="r">${j[4]}</td></tr>`).join('')||'<tr><td colspan="4">Podaj rangę lub reputację.</td></tr>';
+  // dziennik
+  const g=G.slice().sort((a,b)=>b.t-a.t),laps=g.filter(e=>e.lap),lp=laps.reduce((a,e)=>a+e.lap.pl,0),lm=laps.reduce((a,e)=>a+e.lap.ms,0);
+  const jb=g.filter(e=>e.k==='job'),jt=jb.reduce((a,e)=>a+e.v,0);
+  $('sum').innerHTML=[['Zysk z okrążeń',laps.length?F(lp):'0'],['Okrążenia',laps.length],['Średni czas',laps.length?dur(lm/laps.length):'brak'],['Handel na godzinę',lm>=6e4?F(lp/lm*H):'brak'],['Ze zleceń',F(jt)]].map(a=>`<span class="dim">${a[0]}<b style="color:var(--ink)">${a[1]}</b></span>`).join('');
+  $('log').innerHTML=g.slice(0,60).map(e=>`<tr><td>${day(e.t)}</td><td>${E(e.x)}${e.lap?`<br><span class="dim">Okrążenie: ${F(e.lap.pl)} w ${dur(e.lap.ms)}</span>`:''}</td><td class="r ${e.v<0?'minus':'plus'}">${e.v>0?'+':''}${F(e.v)}</td><td class="r hide">${F(e.b)}</td></tr>`).join('')||'<tr><td colspan="4">Pierwszy wpis pojawi się po zakupie, sprzedaży albo dodaniu zlecenia.</td></tr>';
+}
+
+// ---- działania
+function entry(k,x,v,prev,extra={}){
+  const e={id:uid(),t:Math.max(Date.now(),...G.map(g=>g.t+1)),k,x,v,b:S.bal,prev,...extra};G.push(e);
+  put([['log/'+e.id,e],['state/main',S]]);
+}
+function savePrice(i,f){const o={...(P[S.route]||{})};o['l'+i]={...(o['l'+i]||{}),...f};P[S.route]=o;put([['prices/'+S.route,o]])}
+$('step').addEventListener('submit',ev=>{
+  ev.preventDefault();calc();if($('ok').disabled)return;
+  const x=info(),prev=core(),now=Date.now(),v=x.pr*x.q;let extra={pp:P[S.route]||{}};
+  savePrice(x.i,x.b?{buy:x.pr,buyAt:now}:{sell:x.pr,sellAt:now});
+  if(x.b){
+    if(S.step===0||!S.lapStart){S.lapStart=now;S.lapPL=0}
+    if(!LIVE)S.bal-=v;S.lapPL-=v;S.hold=x.q;S.step++;
+  }else{
+    if(!LIVE)S.bal+=v;S.lapPL+=v;S.hold-=x.q;
+    if(!S.hold){
+      if(S.step===ost()){extra.lap={pl:S.lapPL,ms:now-S.lapStart};S.lapStart=null;S.lapPL=0}
+      S.step=S.step>=ost()?0:S.step+1;
+    }
+  }
+  if(LIVE&&!fresh)S.expect={v:x.b?-v:v,until:now+3e5};fresh=false;
+  draft={p:null,q:null};document.activeElement?.blur();
+  entry('trade',`${x.b?'Kupno':'Sprzedaż'} ${x.q} SCU ${x.c}, ${x.pl[0]}`,x.b?-v:v,prev,extra);draw();
+});
+$('skip').addEventListener('click',()=>{
+  const prev=core(),x=info();let extra={};
+  if(S.step===2){if(S.lapStart){extra.lap={pl:S.lapPL,ms:Date.now()-S.lapStart};S.lapStart=null;S.lapPL=0}S.step=0}else S.step=2;
+  draft={p:null,q:null};entry('skip',`Pominięto zakup ${x.c}`,0,prev,extra);draw();
+});
+$('undo').addEventListener('click',()=>{
+  const e=G.slice().sort((a,b)=>b.t-a.t)[0];if(!e)return;
+  const lb=S.bal,ls=S.statek;Object.assign(S,e.prev);if(!S.hold)S.statek=ls;if(LIVE){S.bal=lb;fresh=e.k!=='skip'}delete S.expect;delete S.lad;G=G.filter(g=>g!==e);draft={p:null,q:null};
+  const ops=[['state/main',S],['log/'+e.id,null]];
+  if(e.pp){P[S.route]=e.pp;ops.push(['prices/'+S.route,e.pp])}
+  put(ops);draw();
+});
+$('price').addEventListener('input',e=>{draft.p=num(e.target.value);draft.q=null;const x=info();setv('qty',x.q||'');calc()});
+$('qty').addEventListener('input',e=>{draft.q=num(e.target.value)??0;calc()});
+$('price').addEventListener('blur',draw);
+$('res').addEventListener('change',e=>{S.res=num(e.target.value)??0;put([['state/main',S]]);e.target.blur();draw()});
+$('route').addEventListener('change',e=>{S.route=e.target.value;draft={p:null,q:null};put([['state/main',S]]);draw()});
+const open=(k,l,v)=>{ed=k;$('editl').textContent=l;$('editv').value=v;$('edit').hidden=false;$('editv').focus();$('editv').select()};
+$('balb').addEventListener('click',()=>open('bal','Saldo z gry, aUEC',S.bal==null?'':F(S.bal)));
+$('repb').addEventListener('click',()=>open('rep','Reputacja w Red Wind',repo()??''));
+$('editx').addEventListener('click',()=>{$('edit').hidden=true});
+$('edit').addEventListener('submit',ev=>{
+  ev.preventDefault();const v=num($('editv').value);if(v==null)return;$('edit').hidden=true;
+  if(ed==='bal'){const prev=core(),d=v-(S.bal??v);S.bal=v;if(prev.bal==null||!d)put([['state/main',S]]);else entry('fix','Korekta salda',d,prev)}
+  if(ed==='rep'){S.rep=v;put([['state/main',S]])}
+  draw();
+});
+$('addl').addEventListener('submit',ev=>{
+  ev.preventDefault();const a=num($('la').value),k=$('lk').value;
+  if(!a){$('la').focus();return}
+  if(S.bal==null){open('bal','Najpierw podaj saldo z gry, aUEC','');return}
+  const prev=core(),rp=k==='job'?num($('lr').value):null,v=k==='exp'?-a:a;
+  S.bal+=v;if(rp){if(S.rep!=null)S.rep+=rp;else S.repMin=(repo()??RK[rankI()]?.[1]??0)+rp}
+  entry(k,($('ln').value.trim()||{job:'Zlecenie Red Wind',inc:'Przychód',exp:'Wydatek'}[k])+(rp?` (+${rp} rep.)`:''),v,prev);
+  $('addl').reset();draw();
+});
+
+// ---- start
+$('route').innerHTML=Object.entries(R).map(([k,r])=>`<option value="${k}">${E(r.n)}</option>`).join('');
+$('links').innerHTML=L.map(l=>`<a class="btn box" style="--c:${l[2]}" href="${l[1]}" target="_blank" rel="noopener noreferrer">${E(l[0])}</a>`).join('');
+draw();setInterval(tick,15e3);
+// zaczep dla wersji lokalnej (centrum-lokalne/lokalne.js); na claude.ai nieużywany
+window.centrumHook?.({E,F,R,info,draw,maxBuy,opl,statek,get S(){return S},get G(){return G},pri,get gotowe(){return ready},get live(){return LIVE},set live(v){LIVE=v},get busy(){return pend>0}});
+const local=()=>{
+  try{const o=JSON.parse(localStorage.getItem(LK));if(o){S={...ZERO,...o.S};P=o.P||{};G=o.G||[]}}catch(e){}
+  ready=true;draw();
+};
+(async()=>{
+  if(!window.claude?.use){say('To kopia lokalna. Dane zapisują się tylko w tej przeglądarce, osobno od wersji na claude.ai.');local();return}
+  const slow=setTimeout(()=>{if(!ready)say('Dane wczytują się dłużej niż zwykle. Jeśli to nie minie, odśwież stronę.')},10e3);
+  db=await window.claude.use('db').catch(()=>null);
+  if(!db){clearTimeout(slow);say('Nie mam dostępu do zapisanych danych. Zaloguj się na claude.ai i odśwież stronę.');return}
+  const got=new Set(),mark=(k,m)=>{if(!m?.fromCache)got.add(k);if(got.size===3&&!ready){ready=true;clearTimeout(slow);say('')}};
+  const bad=()=>say('Nie udało się wczytać danych. Odśwież stronę.');
+  const col=(n,f)=>db.collection(n).onSnapshot(s=>{mark(n,s.metadata);take(n,()=>f(s.docs))},bad);
+  db.doc('state/main').onSnapshot(s=>{mark('state',s.metadata);take('state',()=>{S={...ZERO,...(s.exists?s.data():{})};if(!R[S.route])S.route='stanton'})},bad);
+  col('prices',d=>{P=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
+  col('log',d=>{G=d.map(x=>({...x.data(),id:x.id}))});
+})();
+}
+</script>
+</body>
+</html>

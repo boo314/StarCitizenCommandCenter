@@ -1,0 +1,51 @@
+﻿CENTRUM DOWODZENIA STAR CITIZEN
+Wersja z 23.12.2026, dla Star Citizen Alpha 5.0
+
+Panel w przeglądarce, który czyta dane z gry i pomaga w handlu:
+proponuje trasy, liczy zysk, pilnuje paliwa, odlicza lot i załadunek.
+Tylko czyta dane. Niczego w grze nie klika i nie zmienia.
+
+CZEGO POTRZEBUJESZ
+- Windows 10 lub 11 i Star Citizen Alpha 5.0 lub nowsza
+- Node.js 22 lub nowszy (darmowy): https://nodejs.org  (przycisk z wersją LTS)
+- internet, żeby pobrać ceny towarów
+
+PIERWSZE URUCHOMIENIE
+1. Rozpakuj cały plik ZIP do zwykłego folderu, np. Dokumenty.
+   Nie uruchamiaj panelu z wnętrza ZIP-a.
+2. Zainstaluj Node.js, jeśli go nie masz.
+3. Otwórz folder "centrum-lokalne" i kliknij dwa razy "Uruchom centrum.cmd".
+   Windows może ostrzec przed plikiem z internetu. To zwykłe pliki tekstowe,
+   możesz je najpierw obejrzeć w Notatniku.
+4. Panel otworzy się w przeglądarce: http://127.0.0.1:8787
+   Czarne okno zostaw otwarte. Jego zamknięcie wyłącza panel.
+
+POŁĄCZENIE Z GRĄ
+1. W grze otwórz Options, Comms, FOIP, VR & Head Tracking i przewiń na koniec.
+2. Ustaw Game Telemetry na Yes. Local Services Access zostaw na Local Only.
+3. Kliknij Game Telemetry Passphrase, żeby skopiować hasło,
+   i wklej je w panelu.
+Pierwszy raz panel czeka też na saldo z gry. Pojawi się samo po połączeniu.
+
+CO WARTO WIEDZIEĆ
+- Na początku trasy są liczone dla statku Argo RAFT (192 SCU). Dodaj swój
+  statek w zakładce Hangar, a potem wybierz go w zakładce Handel, w polu
+  "Statek do tras". Ładownia i rozmiar skrzyń pochodzą z bazy statków.
+- Ceny i zapasy pochodzą od graczy (UEX i SC Trade Tools), więc mogą być
+  nieaktualne. Czas załadunku i zysk na godzinę to szacunki.
+- Handlowałeś przy wyłączonym panelu? Transakcje dopiszą się same z logu gry
+  po ponownym uruchomieniu. Możesz też kliknąć "Synchronizuj transakcje".
+- Ceny odświeżają się same co godzinę z UEX i SC Trade Tools. Możesz też pobrać
+  je przyciskami na górze zakładki Handel.
+- Sygnał na koniec odliczania włączysz przyciskiem pod licznikiem.
+- Twoje saldo, dziennik i hasło zostają na tym komputerze, w folderze
+  "centrum-lokalne\dane". Nie wysyłaj nikomu tego folderu.
+- Żeby mieć skrót: prawym przyciskiem na "Uruchom centrum.cmd",
+  Wyślij do, Pulpit.
+
+GDY COŚ NIE DZIAŁA
+- "Brakuje programu Node.js": zainstaluj go i uruchom panel ponownie.
+- "Czekam na grę": sprawdź, czy gra działa i Game Telemetry jest na Yes.
+- "Hasło nie pasuje": skopiuj hasło z gry jeszcze raz.
+
+To nieoficjalny projekt fanowski, niezwiązany z Cloud Imperium Games.
