@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zbuduj ZIP
+        run: >
+          git archive --format=zip --prefix="Centrum dowodzenia Star Citizen/"
+          -o Centrum-dowodzenia-Star-Citizen.zip HEAD
+          INSTRUKCJA.txt centrum-dowodzenia.html panel-narzedzi.html centrum-lokalne
+      - name: Opublikuj
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo 'Pobierz plik **Centrum-dowodzenia-Star-Citizen.zip**, rozpakuj go i uruchom `centrum-lokalne/Uruchom centrum.cmd`.'
+            echo
+            echo 'Potrzebne: Windows 10 lub 11, Node.js 22 lub nowszy, Star Citizen Alpha 5.0 lub nowsza. Szczegóły są w pliku INSTRUKCJA.txt.'
+          } > opis.md
+          gh release create "$GITHUB_REF_NAME" Centrum-dowodzenia-Star-Citizen.zip --verify-tag --latest --title "Centrum dowodzenia ${GITHUB_REF_NAME#v}" --notes-file opis.md

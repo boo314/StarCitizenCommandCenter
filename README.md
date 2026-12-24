@@ -6,7 +6,7 @@ Panel w przeglądarce, który czyta dane z gry Star Citizen (Alpha 5.0 lub nowsz
 
 Potrzebujesz Windows 10 lub 11 i [Node.js](https://nodejs.org) 22 lub nowszego. Projekt nie ma innych zależności.
 
-1. Pobierz kod i kliknij dwa razy `centrum-lokalne/Uruchom centrum.cmd` (albo wpisz `node centrum-lokalne/serwer.mjs`).
+1. Pobierz [najnowszą paczkę ZIP](https://github.com/boo314/StarCitizenCommandCenter/releases/latest/download/Centrum-dowodzenia-Star-Citizen.zip), rozpakuj ją i kliknij dwa razy `centrum-lokalne/Uruchom centrum.cmd` (albo wpisz `node centrum-lokalne/serwer.mjs`).
 2. Panel działa pod adresem http://127.0.0.1:8787.
 3. W grze otwórz Options → Comms, FOIP, VR & Head Tracking i ustaw Game Telemetry na Yes. Local Services Access zostaw na Local Only.
 4. Skopiuj hasło przyciskiem Game Telemetry Passphrase i wklej je w panelu.
@@ -40,3 +40,7 @@ Saldo, dziennik i hasło telemetrii zapisują się tylko w folderze `centrum-lok
 Ceny i zapasy pochodzą od graczy ([UEX](https://uexcorp.space), [SC Trade Tools](https://sc-trade.tools)), a nazwy towarów z [Star Citizen Wiki](https://api.star-citizen.wiki). Mogą być nieaktualne. Czas załadunku i zysk na godzinę to szacunki.
 
 To nieoficjalny projekt fanowski, niezwiązany z Cloud Imperium Games.
+
+## Nowe wydanie
+
+Wypchnięcie znacznika `v*` (np. `v2026.12.23`) uruchamia `.github/workflows/release.yml`, które buduje ZIP i publikuje go w Releases.
